@@ -48,8 +48,11 @@ export class SplashState {
     }
     
     render(ctx) {
-        // Background for splash screen
-        ctx.fillStyle = '#333';
+        // Draw gradient background
+        const gradient = ctx.createLinearGradient(0, 0, 0, this.game.canvas.height);
+        gradient.addColorStop(0, '#87CEEB'); // Light Sky Blue
+        gradient.addColorStop(1, '#1E90FF'); // Dodger Blue
+        ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, this.game.canvas.width, this.game.canvas.height);
         
         // Draw some decorative balls
@@ -60,7 +63,7 @@ export class SplashState {
             
             ctx.beginPath();
             ctx.arc(x, y, radius, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random() * 255}, 0.5)`;
+            ctx.fillStyle = `rgba(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random() * 255}, 0.7)`;
             ctx.fill();
         }
     }
@@ -123,4 +126,3 @@ export class SplashState {
         this.splashContainer.insertBefore(ferretContainer, this.title);
     }
 }
-

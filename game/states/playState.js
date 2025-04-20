@@ -41,8 +41,8 @@ export class PlayState {
         
         this.addBallButton = new Button({
             text: 'Add Ball',
-            width: UI.BUTTON_WIDTH / 2,
-            height: UI.BUTTON_HEIGHT / 2,
+            width: UI.BUTTON_WIDTH / 1.5, // Adjusted size
+            height: UI.BUTTON_HEIGHT / 1.5, // Adjusted size
             onClick: () => this.createBalls(1)
         });
         
@@ -76,6 +76,11 @@ export class PlayState {
         if (this.uiButtonPanel.parentNode) {
             this.game.uiLayer.removeChild(this.uiButtonPanel);
         }
+
+        // Clean up world
+        this.world.removeBody(this.ferret);
+        this.balls.forEach(ball => this.world.removeBody(ball));
+        this.balls = [];
     }
 
     update(deltaTime) {
@@ -90,6 +95,13 @@ export class PlayState {
     }
 
     render(ctx) {
+        // Draw gradient background
+        const gradient = ctx.createLinearGradient(0, 0, 0, this.canvas.height);
+        gradient.addColorStop(0, '#87CEEB'); // Light Sky Blue at the top
+        gradient.addColorStop(1, '#1E90FF'); // Dodger Blue at the bottom
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
         // Render balls
         this.balls.forEach(ball => ball.render(ctx));
 
