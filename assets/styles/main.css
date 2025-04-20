@@ -1,73 +1,40 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    overflow: hidden;
-    background-color: #222;
-    font-family: Arial, sans-serif;
-}
-
-#game-container {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-#game-canvas {
-    position: absolute;
-    background-color: #333;
-}
-
-#ui-layer {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 10;
-}
-
-.ui-element {
+.ui-panel {
+    background-color: rgba(0, 0, 0, 0.7);
+    border: 2px solid #666;
+    border-radius: 5px;
+    padding: 10px;
+    color: white;
     pointer-events: auto;
 }
 
-.button {
-    background-color: #444;
-    color: white;
-    border: 2px solid #666;
-    padding: 10px 20px;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: all 0.2s;
+.controls-panel {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 200px;
 }
 
-.button:hover {
-    background-color: #555;
-    transform: scale(1.05);
+.button-panel {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
 }
 
-.splash-screen {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background-color: rgba(0, 0, 0, 0.8);
-    color: white;
-    width: 100%;
-    height: 100%;
+.instructions {
+    margin-bottom: 15px;
 }
 
-.splash-title {
-    font-size: 3rem;
-    margin-bottom: 2rem;
+.instructions h3 {
+    margin-bottom: 5px;
     color: #ffcc00;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.instructions ul {
+    padding-left: 20px;
+}
+
+.instructions li {
+    margin-bottom: 3px;
+    font-size: 12px;
 }
 

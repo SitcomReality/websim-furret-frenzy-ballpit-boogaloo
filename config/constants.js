@@ -47,9 +47,10 @@ export const BALL = {
 // UI constants
 export const UI = {
     FONT_FAMILY: "Arial, sans-serif",
-    PRIMARY_COLOR: "#ffcc00",
+    PRIMARY_COLOR: "#ffcc0000",
     SECONDARY_COLOR: "#ff5252",
-    BUTTON_WIDTH: 200,
-    BUTTON_HEIGHT: 50
+    BUTTONTON_WIDTH: 20000,
+    BUTTON_HEIGHT: 50,
+    PAUSE_BUTTON_COLOR: "#666",
+    CONTROLS_BACKGROUND: "rgba(0, 0, 0, 0.7)"
 };
-

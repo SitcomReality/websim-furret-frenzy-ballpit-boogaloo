@@ -1,8 +1,9 @@
-import { GAME, BALL } from '../../config/constants.js';
+import { GAME, BALL, UI } from '../../config/constants.js';
 import { PhysicsWorld } from '../../engine/physics/world.js';
 import { Ferret } from '../../engine/entities/ferret.js';
 import { Ball } from '../../engine/entities/ball.js';
 import { InputManager } from '../../engine/input/inputManager.js';
+import { Button } from '../ui/button.js';
 
 export class PlayState {
     constructor(game) {
@@ -21,6 +22,31 @@ export class PlayState {
 
         // Array to store balls
         this.balls = [];
+
+        this.uiControlsPanel = document.createElement('div');
+        this.uiControlsPanel.className = 'ui-panel controls-panel';
+        this.uiControlsPanel.innerHTML = `
+            <div class="instructions">
+                <h3>Controls</h3>
+                <ul>
+                    <li>← → Arrow Keys: Move</li>
+                    <li>↑ Arrow Key: Jump</li>
+                    <li>ESC: Pause Game</li>
+                </ul>
+            </div>
+        `;
+
+        this.uiButtonPanel = document.createElement('div');
+        this.uiButtonPanel.className = 'ui-panel button-panel';
+        
+        this.addBallButton = new Button({
+            text: 'Add Ball',
+            width: UI.BUTTON_WIDTH / 2,
+            height: UI.BUTTON_HEIGHT / 2,
+            onClick: () => this.createBalls(1)
+        });
+        
+        this.uiButtonPanel.appendChild(this.addBallButton.element);
     }
 
     enter() {
@@ -35,11 +61,21 @@ export class PlayState {
 
         // No need to create boundaries explicitly in physics world anymore
         // Boundary checks are handled internally by the world
+
+        this.game.uiLayer.appendChild(this.uiControlsPanel);
+        this.game.uiLayer.appendChild(this.uiButtonPanel);
     }
 
     exit() {
         // Unregister input handlers
         this.input.unregisterAll();
+
+        if (this.uiControlsPanel.parentNode) {
+            this.game.uiLayer.removeChild(this.uiControlsPanel);
+        }
+        if (this.uiButtonPanel.parentNode) {
+            this.game.uiLayer.removeChild(this.uiButtonPanel);
+        }
     }
 
     update(deltaTime) {
