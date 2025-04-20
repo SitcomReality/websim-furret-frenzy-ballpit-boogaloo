@@ -18,7 +18,7 @@ export class PlayState {
         this.input = new InputManager();
 
         // Create ferret
-        this.ferret = new Ferret(GAME.CANVAS_WIDTH / 2, GAME.CANVAS_HEIGHT / 2);
+        this.ferret = new Ferret(GAME.CANVAS_WIDTH / 2, GAME.CANVAS_HEIGHT - 50); // Start ferret near bottom
 
         // Array to store balls
         this.balls = [];
@@ -47,6 +47,9 @@ export class PlayState {
         });
         
         this.uiButtonPanel.appendChild(this.addBallButton.element);
+
+        // Track key states for continuous movement
+        this.keysDown = new Set();
     }
 
     enter() {
@@ -69,6 +72,7 @@ export class PlayState {
     exit() {
         // Unregister input handlers
         this.input.unregisterAll();
+        this.keysDown.clear(); // Clear key states
 
         if (this.uiControlsPanel.parentNode) {
             this.game.uiLayer.removeChild(this.uiControlsPanel);
@@ -84,14 +88,14 @@ export class PlayState {
     }
 
     update(deltaTime) {
-        // Handle input (currently handled by listeners directly)
-        // this.handleInput();
+        // Handle continuous input based on key states
+        this.handleInput();
 
-        // Update physics world (pass deltaTime in milliseconds)
+        // Update physics world (pass deltaTime in seconds)
         this.world.update(deltaTime / 1000); // Physics engine expects seconds
 
-        // Update ferret specific logic (like isOnGround check based on physics body)
-        this.ferret.updateStateFromPhysics();
+        // Update ferret specific logic (e.g., rotation) AFTER physics update
+        this.ferret.update(deltaTime / 1000);
     }
 
     render(ctx) {
@@ -110,23 +114,53 @@ export class PlayState {
     }
 
     registerInputHandlers() {
-        // Register keyboard handlers
-        this.input.registerKeyDown('ArrowLeft', () => this.ferret.moveLeft());
-        this.input.registerKeyDown('ArrowRight', () => this.ferret.moveRight());
-        this.input.registerKeyDown('ArrowUp', () => this.ferret.jump());
-        this.input.registerKeyDown('Escape', () => this.game.stateManager.changeState('pause'));
+        // Track key down state
+        this.input.registerKeyDown('ArrowLeft', () => this.keysDown.add('ArrowLeft'));
+        this.input.registerKeyDown('ArrowRight', () => this.keysDown.add('ArrowRight'));
+        this.input.registerKeyDown('ArrowUp', () => {
+            // Only trigger jump once per press
+            if (!this.keysDown.has('ArrowUp')) {
+                 this.ferret.jump();
+                 this.keysDown.add('ArrowUp'); // Mark as pressed to prevent repeated jumps
+            }
+        });
+        this.input.registerKeyDown('Escape', () => {
+            if (!this.keysDown.has('Escape')) { // Prevent multiple state changes if key held
+                this.game.stateManager.changeState('pause');
+                this.keysDown.add('Escape');
+            }
+        });
 
-        // Register key up handlers
+        // Track key up state
         this.input.registerKeyUp('ArrowLeft', () => {
-            if (this.ferret.velocity.x < 0) this.ferret.velocity.x = 0;
+            this.keysDown.delete('ArrowLeft');
+            this.ferret.stopMoving(); // Let friction take over
         });
         this.input.registerKeyUp('ArrowRight', () => {
-            if (this.ferret.velocity.x > 0) this.ferret.velocity.x = 0;
+            this.keysDown.delete('ArrowRight');
+            this.ferret.stopMoving(); // Let friction take over
+        });
+        this.input.registerKeyUp('ArrowUp', () => {
+             this.keysDown.delete('ArrowUp'); // Allow jumping again
+        });
+        this.input.registerKeyUp('Escape', () => {
+             this.keysDown.delete('Escape'); // Allow pausing again
         });
     }
 
     handleInput() {
-        // Input is handled by event listeners
+        // Apply movement based on currently held keys
+        if (this.keysDown.has('ArrowLeft')) {
+            this.ferret.moveLeft();
+        }
+        if (this.keysDown.has('ArrowRight')) {
+            this.ferret.moveRight();
+        }
+        // If neither left nor right is pressed, ensure ferret stops moving
+        // (or relies on friction - current approach)
+        if (!this.keysDown.has('ArrowLeft') && !this.keysDown.has('ArrowRight')) {
+             // Friction in PhysicsBody handles slowdown
+        }
     }
 
     createBalls(count) {

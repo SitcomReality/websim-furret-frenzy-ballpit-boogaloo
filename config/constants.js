@@ -10,29 +10,31 @@ export const GAME = {
 
 // Physics constants
 export const PHYSICS = {
-    GRAVITY: 0.5,
-    FRICTION: 0.05,
-    RESTITUTION: 0.6, 
-    TIME_STEP: 1/60,
-    VELOCITY_ITERATIONS: 8,
-    POSITION_ITERATIONS: 3
+    GRAVITY: 9.81 * 50, 
+    FRICTION: 0.1,     
+    RESTITUTION: 0.4,   
+    TIME_STEP: 1/60,    
+    VELOCITY_ITERATIONS: 8, 
+    POSITION_ITERATIONS: 3  
 };
 
 // Ferret constants
 export const FERRET = {
     WIDTH: 70,
     HEIGHT: 20,
-    SPEED: 5,
-    JUMP_FORCE: 10,
-    ROTATION_SPEED: 0.1,
-    MAX_ROTATION: Math.PI / 4
+    MASS: 5,            
+    SPEED: 250,         
+    MOVE_FORCE: 1500,   
+    JUMP_FORCE: 450,    
+    ROTATION_SPEED: 0.1, 
+    MAX_ROTATION: Math.PI / 6 
 };
 
 // Ball constants
 export const BALL = {
     MIN_RADIUS: 10,
     MAX_RADIUS: 30,
-    DENSITY: 0.5,
+    DENSITY: 0.001, 
     COLORS: [
         "#ff5252", 
         "#ffeb3b", 
@@ -42,8 +44,8 @@ export const BALL = {
         "#ff9800", 
         "#00bcd4"  
     ],
-    INITIAL_COUNT: 50,
-    MAX_COUNT: 200
+    INITIAL_COUNT: 30, 
+    MAX_COUNT: 100     
 };
 
 // UI constants

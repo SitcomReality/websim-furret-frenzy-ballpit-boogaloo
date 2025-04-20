@@ -8,19 +8,18 @@ export class Ferret extends PhysicsBody {
             y: y,
             width: FERRET.WIDTH,
             height: FERRET.HEIGHT,
-            mass: 1,
+            mass: FERRET.MASS, 
             isStatic: false,
-            isCircle: false // Ferret is a rectangle
+            isCircle: false 
         });
 
         this.speed = FERRET.SPEED;
         this.jumpForce = FERRET.JUMP_FORCE;
         this.rotationSpeed = FERRET.ROTATION_SPEED;
         this.maxRotation = FERRET.MAX_ROTATION;
+        this.moveForce = FERRET.MOVE_FORCE; 
 
-        // isOnGround will be updated by the physics engine now
-        // this.isOnGround = false;
-        this.facing = 1; // 1 for right, -1 for left
+        this.facing = 1; 
 
         // Create SVG for ferret (optional, using canvas rendering for now)
         // this.createSvg();
@@ -28,53 +27,51 @@ export class Ferret extends PhysicsBody {
 
     update(deltaTime) {
         // The PhysicsBody's update method handles position/velocity based on forces
-        // We don't call super.update() here as the world calls body.update()
         // This update method is for game logic specific to the Ferret entity
+
+        // Apply friction/damping based on state (handled in PhysicsBody.update)
 
         // Update ferret's rotation based on horizontal velocity
         this.updateRotation();
 
-        // Note: isOnGround is now set directly on the PhysicsBody by the world's boundary check
-    }
-
-    // Add a method to update internal state based on physics body state if needed
-    updateStateFromPhysics() {
-        // Example: if you had other state dependent on isOnGround
-        // if (this.isOnGround) { ... }
+        // Update internal state based on physics body state if needed
+        // this.updateStateFromPhysics();
     }
 
     moveLeft() {
-        this.velocity.x = -this.speed;
+        this.applyForce(-this.moveForce, 0);
         this.facing = -1;
+        if (this.velocity.x < -this.speed) {
+             this.velocity.x = -this.speed;
+         }
     }
 
     moveRight() {
-        this.velocity.x = this.speed;
+        this.applyForce(this.moveForce, 0);
         this.facing = 1;
+        if (this.velocity.x > this.speed) {
+             this.velocity.x = this.speed;
+         }
+    }
+
+    stopMoving() {
+       this.velocity.x *= 0.8; 
     }
 
     jump() {
-        if (this.isOnGround) { // Check the isOnGround property from the PhysicsBody
-            this.velocity.y = -this.jumpForce;
-            // Physics engine will set isOnGround to false when it leaves the ground
+        if (this.isOnGround) { 
+             this.applyImpulse(0, -this.jumpForce);
+             this.isOnGround = false; 
         }
     }
 
     updateRotation() {
-        // Target rotation based on horizontal velocity, scaled down
-        const targetRotation = (this.velocity.x / this.speed) * this.maxRotation * 0.8; // Scale target rotation
+        const targetRotation = (this.velocity.x / (this.speed * 1.5)) * this.maxRotation; 
 
-        // Smoothly interpolate towards the target rotation
-        const lerpFactor = 0.1; // Adjust for desired smoothness
+        const lerpFactor = 0.1; 
         this.rotation += (targetRotation - this.rotation) * lerpFactor;
 
-        // Clamp rotation (optional, maxRotation is handled in target calculation now)
-        // if (this.rotation > this.maxRotation) this.rotation = this.maxRotation;
-        // if (this.rotation < -this.maxRotation) this.rotation = -this.maxRotation;
     }
-
-    // checkGroundContact is no longer needed here, handled by PhysicsWorld
-    // checkGroundContact() { ... }
 
     createSvg() {
         // Create SVG representation of ferret
@@ -83,35 +80,39 @@ export class Ferret extends PhysicsBody {
     render(ctx) {
         ctx.save();
 
-        // Translate to ferret's position
         ctx.translate(this.position.x, this.position.y);
 
-        // Apply rotation
         ctx.rotate(this.rotation);
 
-        // Apply scale for facing direction
         ctx.scale(this.facing, 1);
 
-        // Draw ferret body
-        ctx.fillStyle = '#795548'; // Brown color for ferret
-        ctx.fillRect(-this.width/2, -this.height/2, this.width, this.height);
+        ctx.fillStyle = '#795548'; 
+        ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
 
-        // Draw head
+        const headOffsetX = this.width * 0.35;
+        const headOffsetY = -this.height * 0.1;
+        const headRadiusX = this.width * 0.2;
+        const headRadiusY = this.height * 0.5;
         ctx.fillStyle = '#8D6E63';
         ctx.beginPath();
-        ctx.ellipse(this.width/2 - 10, -5, 15, 10, 0, 0, Math.PI * 2);
+        ctx.ellipse(headOffsetX, headOffsetY, headRadiusX, headRadiusY, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Draw eyes
+        const eyeOffsetX = this.width * 0.4;
+        const eyeOffsetY = -this.height * 0.2;
+        const eyeRadius = 2;
         ctx.fillStyle = '#000';
         ctx.beginPath();
-        ctx.arc(this.width/2, -8, 2, 0, Math.PI * 2);
+        ctx.arc(eyeOffsetX, eyeOffsetY, eyeRadius, 0, Math.PI * 2);
         ctx.fill();
 
-        // Draw tail
+        const tailOffsetX = -this.width * 0.4;
+        const tailOffsetY = 0;
+        const tailRadiusX = this.width * 0.15;
+        const tailRadiusY = this.height * 0.25;
         ctx.fillStyle = '#8D6E63';
         ctx.beginPath();
-        ctx.ellipse(-this.width/2 + 5, 0, 10, 5, 0, 0, Math.PI * 2);
+        ctx.ellipse(tailOffsetX, tailOffsetY, tailRadiusX, tailRadiusY, Math.PI / 10, 0, Math.PI * 2); 
         ctx.fill();
 
         ctx.restore();

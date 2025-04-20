@@ -27,7 +27,7 @@ export class PhysicsBody {
         this.mass = mass;
         this.inverseMass = isStatic ? 0 : 1 / mass;
         this.restitution = PHYSICS.RESTITUTION;
-        this.friction = PHYSICS.FRICTION;
+        this.friction = PHYSICS.FRICTION; // Base friction coefficient
         this.isStatic = isStatic;
 
         // Rotation (in radians)
@@ -47,47 +47,67 @@ export class PhysicsBody {
         if (this.isStatic) return;
 
         // Integrate forces to find acceleration
+        // F = ma => a = F/m = F * inverseMass
         this.acceleration.x = this.forces.x * this.inverseMass;
         this.acceleration.y = this.forces.y * this.inverseMass;
 
         // Integrate acceleration to find velocity
-        this.velocity.x += this.acceleration.x; 
-        this.velocity.y += this.acceleration.y; 
+        // v = v0 + a * dt
+        this.velocity.x += this.acceleration.x * deltaTime;
+        this.velocity.y += this.acceleration.y * deltaTime;
 
         // Apply linear damping (friction/air resistance) - simplified
-        // More complex friction should be applied on contact points
+        let damping = 0.99; // General air resistance
         if (this.isOnGround) {
-             // Apply ground friction more directly when on ground
-             const frictionForce = this.velocity.clone().multiply(-this.friction * this.mass * 10); // Simplified ground friction
-             this.applyForce(frictionForce.x, 0); // Only apply horizontal friction
+            // Apply stronger ground friction horizontally
+            const groundFrictionFactor = 1.0 - (this.friction * 5 * deltaTime); // Adjust multiplier as needed
+            this.velocity.x *= groundFrictionFactor;
 
-             // Damp vertical velocity completely if on ground and moving downwards slowly
-             if (this.velocity.y > -0.1) { // Threshold to prevent sinking/jitter
-                 // this.velocity.y = 0; // This happens in boundary collision now
+            // Damp vertical velocity significantly if on ground
+            // (Boundary check already handles the main stop)
+            // This prevents tiny bounces from persisting
+             if (Math.abs(this.velocity.y) < 0.5) { // Threshold
+                 this.velocity.y = 0;
              }
+
         } else {
-             // Apply air drag (example, might need tuning)
-             const dragCoefficient = 0.01;
-             const dragForce = this.velocity.clone().multiply(-dragCoefficient * this.velocity.length());
-             this.applyForce(dragForce.x, dragForce.y);
+            // Apply air drag (example, might need tuning)
+            const dragCoefficient = 0.02; // Adjust as needed
+            const speed = this.velocity.length();
+            if (speed > 0) {
+                const dragMagnitude = dragCoefficient * speed * speed * deltaTime;
+                const dragForce = this.velocity.clone().normalize().multiply(-dragMagnitude);
+                // Apply drag by directly reducing velocity (simpler than applying as force)
+                this.velocity.add(dragForce.multiply(this.inverseMass)); 
+            }
+            damping = 1.0 - (0.01 * deltaTime); // Less damping in air
         }
+        
+        // Apply general velocity damping
+        this.velocity.x *= damping;
+        this.velocity.y *= damping;
 
 
         // Integrate velocity to find position
-        this.position.x += this.velocity.x; 
-        this.position.y += this.velocity.y; 
+        // p = p0 + v * dt
+        this.position.x += this.velocity.x * deltaTime;
+        this.position.y += this.velocity.y * deltaTime;
 
         // Integrate torque to find angular acceleration
+        // alpha = torque / inertia = torque * inverseInertia
         const angularAcceleration = this.torque * this.inverseInertia;
 
         // Integrate angular acceleration to find angular velocity
-        this.angularVelocity += angularAcceleration; 
+        // omega = omega0 + alpha * dt
+        this.angularVelocity += angularAcceleration * deltaTime;
 
         // Apply angular damping
-        this.angularVelocity *= (1 - (this.friction * 0.5)); // Simplified angular damping
+        const angularDampingFactor = 1.0 - (this.friction * 2 * deltaTime); // Adjust multiplier
+        this.angularVelocity *= angularDampingFactor;
 
         // Integrate angular velocity to find rotation
-        this.rotation += this.angularVelocity; 
+        // theta = theta0 + omega * dt
+        this.rotation += this.angularVelocity * deltaTime;
 
         // Clear forces and torque for the next step
         this.forces.x = 0;
@@ -96,16 +116,19 @@ export class PhysicsBody {
     }
 
     applyForce(x, y) {
+        if (this.isStatic) return;
         this.forces.x += x;
         this.forces.y += y;
     }
 
     applyImpulse(x, y) {
+        if (this.isStatic) return;
         this.velocity.x += x * this.inverseMass;
         this.velocity.y += y * this.inverseMass;
     }
 
     applyTorque(torque) {
+        if (this.isStatic) return;
         this.torque += torque;
     }
 }
